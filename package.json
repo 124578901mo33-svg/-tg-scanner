@@ -1,11 +1,8 @@
 {
   "name": "tg-scanner",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "private": true,
-  "engines": {
-    "node": ">=18"
-  },
-  "scripts": {
-    "start": "node server.js"
-  }
+  "description": "TG Scanner with multi-provider AI fallback",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
 }

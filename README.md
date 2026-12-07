@@ -1,16 +1,21 @@
-# TG Scanner — Hugging Face edition
+# TG Scanner — Multi-model deployment
 
-## Deploy on Render
+## Render
 - Runtime: Node
-- Root Directory: blank
-- Build Command: `npm install`
-- Start Command: `npm start`
-- Add environment variable `HF_TOKEN` with your Hugging Face access token. Never put the token in GitHub or browser code.
-- Optional `HF_MODELS`: comma-separated model IDs. The default order tries DeepSeek first, then GPT-OSS, then Qwen. Each model is routed by Hugging Face Inference Providers.
+- Build command: `npm install`
+- Start command: `npm start`
+- Node 18 or newer is required.
+- Upload the complete project structure, including `public/index.html`.
 
-## Notes
-- Hugging Face Inference Providers routes requests to providers serving the selected model. Provider availability, pricing, account credits and rate limits can vary. This does not guarantee unlimited or always-free usage.
-- The server falls back to the next configured model when a request fails.
-- Telegram fetching uses public `t.me/...?...embed=1` pages only. It does not log in to Telegram or access private groups.
-- `GET /api/status` reports whether a token is configured; it never returns the token.
-- Node.js 18 or newer is required.
+## AI providers
+Set at least one environment variable in Render:
+- `GEMINI_API_KEY`
+- `GROQ_API_KEY`
+- `OPENROUTER_API_KEY`
+
+The server tries configured providers in order: Gemini, Groq, OpenRouter. Free tiers have limits and availability can change. No provider offers guaranteed unlimited free use.
+
+Status endpoint: `/api/status`
+
+## Telegram limitation
+The scanner fetches public Telegram post embeds. It does not log in to Telegram and cannot access private groups or messages unavailable publicly.
