@@ -1,24 +1,16 @@
-# TG Scanner — بسته آماده استقرار
+# TG Scanner — Hugging Face edition
 
-## اجرای محلی
-1. Node.js نسخه 18 یا جدیدتر نصب کنید.
-2. فایل `.env.example` را به `.env` کپی کنید و مقادیر سرویس AI خود را فقط در محیط سرور قرار دهید.
-3. اجرا:
-   ```bash
-   npm install
-   npm start
-   ```
-4. سپس `http://localhost:3000` را باز کنید.
+## Deploy on Render
+- Runtime: Node
+- Root Directory: blank
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Add environment variable `HF_TOKEN` with your Hugging Face access token. Never put the token in GitHub or browser code.
+- Optional `HF_MODELS`: comma-separated model IDs. The default order tries DeepSeek first, then GPT-OSS, then Qwen. Each model is routed by Hugging Face Inference Providers.
 
-## استقرار عمومی
-این بسته هنوز روی اینترنت منتشر نشده و آدرس عمومی ندارد. برای انتشار، آن را در یک میزبان Node.js مستقر کنید و متغیرهای محیطی را در پنل همان میزبان وارد کنید:
-- `PORT` (معمولاً میزبان خودش تنظیم می‌کند)
-- `ZAI_TOKEN` (توکن API معتبر شما، در صورت استفاده از این ارائه‌دهنده)
-- `ZAI_USER_ID` و `ZAI_CHAT_ID` فقط اگر SDK شما واقعاً به آن‌ها نیاز دارد
-- `ALLOWED_ORIGIN` دامنه سایت شما
-
-## نکات مهم پیش از استفاده عمومی
-- فایل اصلی ارسالی شامل یک توکن/اعتبارنامه ثابت بوده است. آن را افشاشده فرض کنید و از پنل سرویس مربوطه باطل/تعویض کنید؛ این بسته آن مقدار را حذف کرده است.
-- این نسخه تضمین «دقت ۱۰۰٪»، «۵۸ پیام در ثانیه»، «بدون محدودیت» یا دسترسی به همه پیام‌های تلگرام نمی‌دهد. ویجت embed ممکن است برای بعضی پیام‌ها/گروه‌ها در دسترس نباشد و تلگرام می‌تواند درخواست‌ها را محدود کند.
-- سرویس AI، میزبان، دامنه و ترافیک ممکن است هزینه یا سهمیه داشته باشند. هیچ میزبان رایگانی را نمی‌توان برای سه سال بدون وقفه تضمین کرد.
-- پیش از انتشار عمومی، محدودسازی نرخ درخواست، اعتبارسنجی ورودی‌ها، مدیریت خطا و تست بار لازم است.
+## Notes
+- Hugging Face Inference Providers routes requests to providers serving the selected model. Provider availability, pricing, account credits and rate limits can vary. This does not guarantee unlimited or always-free usage.
+- The server falls back to the next configured model when a request fails.
+- Telegram fetching uses public `t.me/...?...embed=1` pages only. It does not log in to Telegram or access private groups.
+- `GET /api/status` reports whether a token is configured; it never returns the token.
+- Node.js 18 or newer is required.
