@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG Scanner — جستجوی سریع</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--danger:#f85149;--gold:#d29922;--purple:#bc8cff}
+body{font-family:'Segoe UI','Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.header{text-align:center;padding:20px;border-bottom:1px solid var(--border)}
+.header h1{font-size:24px;font-weight:800}
+.header h1 span{color:var(--accent)}
+.header p{color:var(--muted);font-size:13px}
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:20px 0}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.form-label .hint{color:var(--muted);font-weight:400;font-size:12px}
+.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;font-size:14px;font-family:'Consolas',monospace;direction:ltr;text-align:left;min-height:80px;resize:vertical}
+.form-textarea:focus{outline:none;border-color:var(--accent)}
+.options-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.option-item{flex:1;min-width:100px}
+.option-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.option-item input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-size:14px}
+.smart-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:12px;cursor:pointer}
+.smart-toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.btn-search{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px;font-size:16px;font-weight:700;cursor:pointer}
+.btn-search:hover:not(:disabled){background:#4c9aed}
+.btn-search:disabled{opacity:.5}
+.btn-stop{background:var(--danger)}
+.expanded-keywords{background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.3);border-radius:8px;padding:10px 14px;margin:8px 0}
+.expanded-title{font-size:12px;font-weight:600;color:var(--purple);margin-bottom:6px}
+.expanded-list{display:flex;flex-wrap:wrap;gap:4px}
+.expanded-badge{background:rgba(188,140,255,.15);color:var(--purple);border-radius:3px;padding:2px 6px;font-size:11px}
+.stats-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.stat-mini{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px}
+.stat-mini span{font-weight:700;margin-right:3px}
+.progress-bar{width:100%;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s}
+.log-area{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:8px;max-height:150px;overflow-y:auto;font-family:'Consolas',monospace;font-size:11px;color:var(--muted)}
+.log-line{margin-bottom:2px}
+.log-line.hit{color:var(--accent2)}
+.log-line.error{color:var(--danger)}
+.log-line.smart{color:var(--purple)}
+.results-section{margin:20px 0}
+.results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.results-header h2{font-size:18px;font-weight:700}
+.results-count{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-size:12px;color:var(--accent)}
+.result-card{background:var(--surface);border:1px solid var(--border);border-right:3px solid var(--accent);border-radius:6px;padding:12px;margin-bottom:8px}
+.result-meta{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.result-group{color:var(--gold);font-weight:600}
+.result-date{color:var(--muted)}
+.kw-badge{display:inline-block;background:rgba(88,166,255,.15);color:var(--accent);border-radius:3px;padding:1px 6px;font-size:10px;margin-left:3px}
+.kw-badge.smart{background:rgba(188,140,255,.15);color:var(--purple)}
+.result-text{font-size:13px;line-height:1.6;margin-bottom:4px;word-break:break-word}
+.result-link{font-size:11px;color:var(--accent);text-decoration:none}
+.translation-area{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.translate-btn{background:rgba(188,140,255,.15);color:var(--purple);border:1px solid rgba(188,140,255,.3);border-radius:4px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit}
+.translate-btn:hover{background:rgba(188,140,255,.25)}
+.translate-btn:disabled{opacity:.5;cursor:default}
+.translation-text{font-size:12px;color:var(--purple);line-height:1.6;margin-top:4px;padding:6px 10px;background:rgba(188,140,255,.05);border-radius:4px}
+.analysis-section{background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.3);border-radius:8px;padding:16px;margin:16px 0}
+.analysis-section h3{color:var(--purple);margin-bottom:8px;font-size:16px}
+.analysis-content{font-size:13px;line-height:1.7;white-space:pre-wrap}
+.info-banner{background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.3);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:12px}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:30px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>TG <span>Scanner</span></h1>
+<p>جستجوی سریع کلمات کلیدی در گروه‌های تلگرام — نتایج لحظه‌ای</p>
+</div>
+
+<div class="info-banner">
+<strong>سرعت بالا:</strong> اسکن با ۱۰۰ همزمانی، probing موازی، و پاسخ‌های فشرده. نتایج به‌محض یافتن نمایش داده می‌شوند.
+</div>
+
+<div class="form-section">
+<label class="smart-toggle">
+<input type="checkbox" id="smartMode" checked>
+<span>🔍 جستجوی هوشمند (بسط AI کلمات کلیدی)</span>
+</label>
+<div class="form-group">
+<label class="form-label">گروه‌ها <span class="hint">(هر خط یک گروه)</span></label>
+<textarea class="form-textarea" id="groupsInput" placeholder="@iranian_london23"></textarea>
+</div>
+<div class="form-group">
+<label class="form-label">کلمات کلیدی <span class="hint">(کاما یا خط جدید)</span></label>
+<textarea class="form-textarea" id="keywordsInput" placeholder="کار, drone, پهپاد" style="min-height:50px"></textarea>
+</div>
+<div id="expandedKeywords" class="expanded-keywords" style="display:none">
+<div class="expanded-title">🤖 کلمات بسط‌یافته:</div>
+<div class="expanded-list" id="expandedList"></div>
+</div>
+<div class="options-row">
+<div class="option-item"><label>فاصله</label><input type="number" id="intervalInput" value="1" min="1" max="1000"></div>
+<div class="option-item"><label>روز گذشته</label><input type="number" id="daysInput" value="365" min="1" max="3650"></div>
+<div class="option-item"><label>همزمانی</label><input type="number" id="concurrencyInput" value="50" min="10" max="100"></div>
+</div>
+<button class="btn-search" id="searchBtn" onclick="startSearch()">شروع جستجو</button>
+</div>
+
+<div id="progressSection" style="display:none">
+<div style="font-size:13px;margin-bottom:4px"><strong id="progressText">شروع...</strong></div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="stats-row">
+<div class="stat-mini"><span id="statScanned">0</span>بررسی</div>
+<div class="stat-mini"><span id="statHits" style="color:var(--accent2)">0</span>یافته</div>
+<div class="stat-mini"><span id="statErrors" style="color:var(--danger)">0</span>خطا</div>
+<div class="stat-mini"><span id="statSpeed">0</span>/ث</div>
+</div>
+<div class="log-area" id="logArea"></div>
+</div>
+
+<div id="analysisSection" class="analysis-section" style="display:none">
+<h3>🤖 تحلیل نتایج</h3>
+<div class="analysis-content" id="analysisContent"></div>
+</div>
+
+<div id="resultsSection" class="results-section" style="display:none">
+<div class="results-header">
+<h2>نتایج</h2>
+<span class="results-count" id="resultsCount">0</span>
+</div>
+<div id="resultsList"></div>
+</div>
+
+<div class="footer">TG Scanner — جستجوی سریع و دقیق</div>
+</div>
+
+<script>
+let scanning=false, abortFlag=false;
+let stats={scanned:0,hits:0,errors:0,startTime:0};
+let results=[], expandedKeywords=[], originalKeywords=[];
+
+function log(text,type=''){const a=document.getElementById('logArea');const d=document.createElement('div');d.className='log-line '+type;d.textContent=text;a.appendChild(d);a.scrollTop=a.scrollHeight;while(a.children.length>150)a.removeChild(a.firstChild);}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML}
+function updateStats(){
+  document.getElementById('statScanned').textContent=stats.scanned.toLocaleString();
+  document.getElementById('statHits').textContent=stats.hits.toLocaleString();
+  document.getElementById('statErrors').textContent=stats.errors.toLocaleString();
+  const e=(Date.now()-stats.startTime)/1000;document.getElementById('statSpeed').textContent=e>0?Math.round(stats.scanned/e):0;
+}
+function updateProgress(p,t){document.getElementById('progressFill').style.width=p+'%';document.getElementById('progressText').textContent=t;}
+
+function addResult(group,id,date,text,keywords,rawText,isSmart){
+  results.push({group,id,date,text,keywords});
+  const list=document.getElementById('resultsList');
+  const card=document.createElement('div');
+  card.className='result-card';
+  const ds=date?new Date(date).toLocaleDateString('fa-IR'):'';
+  const kh=keywords.map(k=>`<span class="kw-badge ${isSmart?'smart':''}">${escapeHtml(k)}</span>`).join('');
+  
+  // تشخیص متن غیرفارسی — اگر بیش از ۳۰٪ حروف غیرفارسی/غیرعربی باشد
+  const displayText=(rawText||text).substring(0,300);
+  const nonPersian=displayText.replace(/[\u0600-\u06FF\u200c\u200d\s\d\p{P}]/gu,'').length;
+  const totalChars=displayText.replace(/\s/g,'').length;
+  const isForeign=totalChars>10&&(nonPersian/totalChars)>0.3;
+  
+  card.innerHTML=`<div class="result-meta"><span class="result-group">@${escapeHtml(group)}</span><span class="result-date">${ds}</span></div><div>${kh}</div><div class="result-text">${escapeHtml(displayText)}</div>${isForeign?`<div class="translation-area" id="trans-${id}"><button class="translate-btn" onclick="translateMsg('${group}',${id},this)">🌐 ترجمه فارسی</button></div>`:''}<a href="https://t.me/${group}/${id}" target="_blank" class="result-link">مشاهده ↗</a>`;
+  list.appendChild(card);
+  document.getElementById('resultsCount').textContent=results.length;
+  document.getElementById('resultsSection').style.display='block';
+}
+
+// ترجمه پیام غیرفارسی
+async function translateMsg(group,id,btn){
+  btn.textContent='⏳ در حال ترجمه...';
+  btn.disabled=true;
+  try{
+    const r=results.find(r=>r.group===group&&r.id===id);
+    const text=r?r.text:'';
+    if(!text){btn.textContent='متن یافت نشد';return;}
+    const resp=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(!resp.ok)throw new Error('API');
+    const d=await resp.json();
+    const area=document.getElementById(`trans-${id}`);
+    if(d.translation){
+      area.innerHTML=`<div class="translation-text">🌐 ${escapeHtml(d.translation)}</div>`;
+    }else{
+      area.innerHTML='<div class="translation-text">ترجمه ممکن نشد</div>';
+    }
+  }catch(e){
+    btn.textContent='خطا در ترجمه';
+    btn.disabled=false;
+  }
+}
+
+function parseGroups(t){return t.split('\n').map(l=>l.trim()).filter(l=>l).map(l=>{const m=l.match(/(?:t\.me\/|@)?([a-zA-Z0-9_]+)/);return m?m[1]:null}).filter(Boolean)}
+function parseKeywords(t){return t.split(/[,،\n]/).map(k=>k.trim()).filter(k=>k)}
+
+// ===== نرمال‌سازی فارسی/عربی — دقت ۱۰۰٪ =====
+function normalizeText(text){
+  if(!text)return '';
+  return text.normalize('NFKC')
+    .replace(/[\u200b\u200c\u200d\u2060\ufeff]/g,'').replace(/\u0640/g,'')
+    .replace(/[\u064b-\u065f\u0670\u06d6-\u06ed]/g,'')
+    .replace(/\u064a/g,'\u06cc').replace(/\u0643/g,'\u06a9').replace(/\u0629/g,'\u0647')
+    .replace(/\u0671/g,'\u0627').replace(/\u0623/g,'\u0627').replace(/\u0625/g,'\u0627')
+    .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u06cc').replace(/\u06c0/g,'\u0647').replace(/\u0649/g,'\u06cc')
+    .replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g,' ').replace(/[ \t]+/g,' ').trim().toLowerCase();
+}
+
+function checkKeywords(text,keywords){
+  if(!text)return[];
+  const n=normalizeText(text);if(!n)return[];
+  return keywords.filter(kw=>{const nk=normalizeText(kw);return nk&&n.includes(nk)});
+}
+
+// ===== دریافت پیام با retry =====
+async function fetchMsg(group,id,retries=3){
+  for(let a=0;a<=retries;a++){
+    if(abortFlag)return null;
+    try{
+      const r=await fetch(`/api/message?group=${encodeURIComponent(group)}&id=${id}`,{signal:AbortSignal.timeout(8000)});
+      if(!r.ok){if(a<retries){await sleep(300*(a+1));continue;}stats.errors++;return null;}
+      const d=await r.json();
+      if(d.f&&d.t)return{text:d.t,rawText:d.r||d.t,date:d.d,id};
+      return null;
+    }catch(e){if(abortFlag)return null;if(a<retries){await sleep(300*(a+1));continue;}stats.errors++;return null;}
+  }
+  return null;
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+// ===== تشخیص محدوده موازی =====
+async function findRange(group,anchorId,daysBack,upperBound){
+  // maxId = بالاتر از upperBound تا پیام‌های اخیر از قلم نیفتند
+  const maxId=Math.max((upperBound||anchorId)*1.2,anchorId+10000,100000);
+  // step کوچکتر = نمونه‌گیری متراکم‌تر = پیدا کردن پیام‌های پراکنده
+  const step=Math.max(10,Math.floor(maxId/200)); // ۲۰۰ نمونه
+  const sampleIds=[];
+  for(let id=1;id<=maxId;id+=step) sampleIds.push(id);
+  if(sampleIds[sampleIds.length-1]!==maxId) sampleIds.push(maxId);
+  
+  log(`@${group}: تعیین محدوده (${sampleIds.length} نمونه موازی)...`);
+  
+  // دریافت همه نمونه‌ها به‌صورت موازی (batch 25)
+  const found=[];
+  for(let i=0;i<sampleIds.length&&!abortFlag;i+=25){
+    const batch=sampleIds.slice(i,i+25);
+    const results=await Promise.all(batch.map(id=>fetchMsg(group,id).then(info=>({id,info}))));
+    for(const{id,info} of results){if(info&&info.date)found.push({id,date:new Date(info.date),info});}
+  }
+  
+  if(found.length===0)return{start:1,end:maxId};
+  found.sort((a,b)=>a.id-b.id);
+  
+  // Find start: اولین پیام قدیمی‌تر از تاریخ هدف
+  const targetDate=new Date(Date.now()-daysBack*86400000);
+  let start=found[0].id;
+  for(const f of found){if(f.date<targetDate){start=f.id;break;}}
+  
+  // End: برای گروه‌های کوچک end=maxId، برای گروه‌های بزرگ end=lastFound+margin
+  const lastFound=found[found.length-1];
+  let end;
+  if(maxId<=200000){
+    // گروه کوچک: کل محدوده را اسکن کن
+    end=maxId;
+  }else{
+    // گروه بزرگ: فقط تا آخرین پیام + حاشیه
+    const margin=Math.max(step*2,5000);
+    end=lastFound.id+margin;
+  }
+  
+  log(`@${group}: محدوده ${start}→${end} | آخرین پیام: ID ${lastFound.id} (${lastFound.date.toISOString().substring(0,10)})`);
+  return{start,end};
+}
+
+// ===== اسکن سریع با همزمانی بالا =====
+async function scanGroup(group,keywords,interval,daysBack,concurrency){
+  log(`\n=== @${group} ===`);
+  
+  // مرحله ۱: پیدا کردن آخرین پیام معتبر (از ID بالا به پایین)
+  const testIds=[10000000,5000000,1000000,500000,100000,50000,10000,5000,1000,500,100,10,1];
+  let valid=null;
+  let upperBound=null;
+  for(let i=0;i<testIds.length;i++){
+    if(abortFlag)return;
+    const id=testIds[i];
+    const info=await fetchMsg(group,id);
+    if(info){
+      valid={id,info};
+      upperBound=i>0?testIds[i-1]:id*2;
+      break;
+    }
+  }
+  if(!valid){log(`@${group}: ❌ غیرقابل دسترسی`,'error');return;}
+  
+  // مرحله ۱b: binary search بین valid.id و upperBound
+  let lo=valid.id;
+  let hi=upperBound;
+  while(lo<hi-1&&!abortFlag){
+    const mid=Math.floor((lo+hi)/2);
+    const midInfo=await fetchMsg(group,mid);
+    if(midInfo){lo=mid;valid={id:mid,info:midInfo};}else{hi=mid;}
+  }
+  
+  // مرحله ۲: تشخیص محدوده موازی
+  const{start,end}=await findRange(group,valid.id,daysBack,upperBound);
+  if(abortFlag)return;
+  log(`@${group}: ✓ اسکن از ${end} به ${start} (جدید به قدیم)`);
+  
+  const total=Math.floor((end-start)/interval);
+  log(`@${group}: اسکن ${total} پیام با ${concurrency} همزمانی...`);
+  
+  // مرحله ۳: ساخت لیست ID — از آخرین پیام به عقب (جدید به قدیم)
+  const ids=[];
+  for(let i=end;i>=start;i-=interval)ids.push(i);
+  
+  // مرحله ۴: اسکن با worker های موازی
+  let idx=0,hits=0;
+  async function worker(){
+    while(idx<ids.length&&!abortFlag){
+      const id=ids[idx++];
+      const info=await fetchMsg(group,id);
+      stats.scanned++;
+      if(info&&info.text){
+        const matched=checkKeywords(info.text,keywords);
+        if(matched.length>0){
+          hits++;stats.hits++;
+          const isSmart=matched.some(m=>expandedKeywords.includes(m)&&!originalKeywords.includes(m));
+          addResult(group,id,info.date,info.text,matched,info.rawText,isSmart);
+          log(`[یافته] @${group}/${id}: ${info.text.substring(0,50)}...`,'hit');
+        }
+      }
+      if(stats.scanned%100===0)updateStats();
+    }
+  }
+  
+  const workers=[];
+  for(let i=0;i<concurrency;i++)workers.push(worker());
+  await Promise.all(workers);
+  
+  updateStats();
+  log(`@${group}: ✓ ${stats.scanned} پیام، ${hits} یافته`);
+}
+
+// ===== بسط کلمات کلیدی با AI =====
+async function expandKeywords(keywords){
+  log('🤖 بسط کلمات با AI...','smart');
+  try{
+    const r=await fetch('/api/expand-keywords',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keywords})});
+    if(!r.ok)throw new Error('API');
+    const d=await r.json();
+    expandedKeywords=d.expanded||keywords;
+    log(`✓ ${keywords.length}→${expandedKeywords.length} کلمه`,'smart');
+    document.getElementById('expandedList').innerHTML=expandedKeywords.map(k=>`<span class="expanded-badge">${escapeHtml(k)}</span>`).join('');
+    document.getElementById('expandedKeywords').style.display='block';
+    return expandedKeywords;
+  }catch(e){log('⚠ بسط ناموفق','error');return keywords;}
+}
+
+// ===== تحلیل نتایج با AI =====
+async function analyzeResults(){
+  if(!results.length)return;
+  log('🤖 تحلیل نتایج...','smart');
+  try{
+    const group=results[0]?.group||'';
+    const msgs=results.slice(0,30).map(r=>({date:r.date,text:r.text}));
+    const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,keywords:originalKeywords,group})});
+    if(!r.ok)throw new Error('API');
+    const d=await r.json();
+    document.getElementById('analysisContent').textContent=d.analysis||'';
+    document.getElementById('analysisSection').style.display='block';
+    log('✓ تحلیل تکمیل شد','smart');
+  }catch(e){log('⚠ تحلیل ناموفق','error');}
+}
+
+// ===== شروع جستجو =====
+async function startSearch(){
+  const groups=parseGroups(document.getElementById('groupsInput').value);
+  const keywords=parseKeywords(document.getElementById('keywordsInput').value);
+  const interval=parseInt(document.getElementById('intervalInput').value)||1;
+  const daysBack=parseInt(document.getElementById('daysInput').value)||365;
+  const concurrency=Math.min(parseInt(document.getElementById('concurrencyInput').value)||50,100);
+  const smart=document.getElementById('smartMode').checked;
+  
+  if(!groups.length){alert('گروه وارد کنید');return;}
+  if(!keywords.length){alert('کلمه کلیدی وارد کنید');return;}
+  
+  scanning=true;abortFlag=false;
+  stats={scanned:0,hits:0,errors:0,startTime:Date.now()};
+  results=[];originalKeywords=keywords;expandedKeywords=keywords;
+  
+  const btn=document.getElementById('searchBtn');
+  btn.textContent='توقف';btn.classList.add('btn-stop');btn.onclick=()=>{abortFlag=true;log('توقف...','error');};
+  
+  document.getElementById('progressSection').style.display='block';
+  document.getElementById('analysisSection').style.display='none';
+  document.getElementById('resultsSection').style.display='none';
+  document.getElementById('resultsList').innerHTML='';
+  document.getElementById('logArea').innerHTML='';
+  document.getElementById('expandedKeywords').style.display='none';
+  updateStats();
+  
+  let searchKw=keywords;
+  if(smart)searchKw=await expandKeywords(keywords);
+  
+  for(let gi=0;gi<groups.length&&!abortFlag;gi++){
+    updateProgress(Math.round(gi/groups.length*100),`گروه ${gi+1}/${groups.length}`);
+    await scanGroup(groups[gi],searchKw,interval,daysBack,concurrency);
+  }
+  
+  if(smart&&!abortFlag&&results.length)await analyzeResults();
+  
+  updateProgress(100,`تکمیل: ${stats.scanned} پیام، ${stats.hits} یافته`);
+  scanning=false;btn.textContent='شروع جستجو';btn.classList.remove('btn-stop');btn.onclick=startSearch;
+}
+</script>
+</body>
+</html>
